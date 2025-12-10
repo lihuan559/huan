@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- 微信网页适配关键 meta -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>点击出现的小纸条</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            min-height: 100vh;
+            background-color: #fef6e4;
+            cursor: pointer;
+            overflow: hidden;
+            /* 适配微信长按 */
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .note {
+            position: absolute;
+            padding: 12px 10px;
+            background-color: #fef08a;
+            border: 1px solid #fcd34d;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #78350f;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            transform: rotate(var(--rotate));
+            z-index: 10;
+            animation: fadeIn 0.5s ease forwards;
+            /* 防止微信文字被选中 */
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: rotate(var(--rotate)) scale(0.5); }
+            to { opacity: 1; transform: rotate(var(--rotate)) scale(1); }
+        }
+        /* 增加点击提示 */
+        .tip {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 16px;
+            color: #78350f;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="tip">点击屏幕 掉落小纸条 ✨</div>
+    <script>
+        const messages = [
+            "记得按时吃饭呀",
+            "天气冷了 我很想你",
+            "今天也要开开心心",
+            "多喝热水 别感冒啦",
+            "累了就歇会儿 我陪着你",
+            "你超棒的 要自信哦",
+            "晚安 梦里也要见到我",
+            "早餐一定要吃 不许偷懒"
+        ];
+
+        // 适配移动端点击（兼容触摸事件）
+        document.body.addEventListener('click', createNote);
+        document.body.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // 防止触发微信默认长按菜单
+            createNote();
+        });
+
+        function createNote() {
+            const maxNotes = 30;
+            const currentNotes = document.querySelectorAll('.note').length;
+            if (currentNotes >= maxNotes) return;
+
+            const note = document.createElement('div');
+            note.className = 'note';
+            note.innerText = messages[Math.floor(Math.random() * messages.length)];
+
+            // 适配移动端屏幕尺寸
+            const maxX = window.innerWidth - 100;
+            const maxY = window.innerHeight - 50;
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+            note.style.left = `${x}px`;
+            note.style.top = `${y}px`;
+
+            const rotate = Math.floor(Math.random() * 21) - 10;
+            note.style.setProperty('--rotate', `${rotate}deg`);
+
+            document.body.appendChild(note);
+
+            // 5秒后自动消失
+            setTimeout(() => {
+                note.style.opacity = 0;
+                setTimeout(() => note.remove(), 500);
+            }, 5000);
+        }
+
+        // 解决微信浏览器窗口大小变化适配
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.note').forEach(note => {
+                const x = Math.min(parseInt(note.style.left), window.innerWidth - 100);
+                const y = Math.min(parseInt(note.style.top), window.innerHeight - 50);
+                note.style.left = `${x}px`;
+                note.style.top = `${y}px`;
+            });
+        });
+    </script>
+</body>
+</html>
